@@ -346,6 +346,9 @@ class ChunkWrapper(torch.nn.Module):
                 mem = (recent + kf) if os.environ.get("CH_MEMORDER") == "recent_first" else (kf + recent)
             new = list(range(done, min(S, done + self.chunk - len(mem))))
             idx = mem + new
+            if os.environ.get("CAP_MERGE_PROTECT_MEM") == "1":  # ablation: memory frames come first, never merged
+                import merge_protect
+                merge_protect.N_DST[0] = max(1, len(mem))
             c2w, loc, cf, K = self._predict(images[idx].cuda())  # no-op unless inputs are kept on CPU
             with torch.autocast("cuda", enabled=False):
                 if not mem:
@@ -725,6 +728,12 @@ def infer_cpu_inputs(model, vgg_input, dtype, depth_conf_thresh):
 
 
 def build_model(args, dtype):
+    if os.environ.get("CAP_MERGE_PROTECT_MEM", "") not in ("", "0"):  # ablation, see tools/merge_protect.py
+        merging_on = args.model == "fastvggt_chunk" or (args.model == "pi3_chunk" and os.environ.get("CAP_MERGE", "") != "")
+        if os.environ["CAP_MERGE_PROTECT_MEM"] != "1" or not merging_on:
+            raise SystemExit("CAP_MERGE_PROTECT_MEM=1 needs fastvggt_chunk, or pi3_chunk with CAP_MERGE set")
+        import merge_protect
+        merge_protect.install()
     if args.model in ("vggt_star", "fastvggt", "vggt_chunk", "fastvggt_chunk"):
         from vggt.models.vggt import VGGT
 
