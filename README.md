@@ -133,7 +133,7 @@ your clone). They need only a small Python with numpy and matplotlib (check each
   length plot → `figs/` + CSV.
 - `stats.py`: paired per-scene effects on the 10 grid scenes (mean, 95% CI, sign test) and drift.
 - `agg2.py`: 50-scene paired statistics and |drift|.
-- `make_figs.py`, `drift_fig.py`: B1 figures (grid, budget tuning, Q, M speed/accuracy, cohorts, controls, drift).
+- `make_figs.py`: B1 figures (grid, budget tuning, Q, M speed/accuracy, cohorts, controls, drift).
 
 ## Third-party code and data
 Third-party code (VGGT, FastVGGT, π³, CUT3R, TTT3R, Spann3R, StreamVGGT, InfiniteVGGT, …) is used under each project's
