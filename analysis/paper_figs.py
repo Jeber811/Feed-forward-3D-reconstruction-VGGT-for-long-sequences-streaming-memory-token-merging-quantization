@@ -150,6 +150,7 @@ ax.set_xscale("log")
 ax.set_xlabel("s/frame (RTX 6000, N=500, log)")
 ax.set_ylabel("ATE-cc (cm), 50 scenes")
 ax.set_xlim(0.055, 1.1)
+ax.set_ylim(3.8, None)
 h = [plt.Line2D([], [], color=PI3_SHADE[b], marker="s", ls="none", label=f"π³ {b} GiB") for b in ("6", "10", "16")]
 h += [plt.Line2D([], [], color="grey", marker=VAR_MARK[v], ls="none", label=v.replace("KMQ", "K+M+Q").replace("KQ", "K+Q")
                  .replace("KM", "K+M").replace("MQ", "M+Q")) for v in VAR_MARK]

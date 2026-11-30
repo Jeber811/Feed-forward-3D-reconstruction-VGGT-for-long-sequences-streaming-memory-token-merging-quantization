@@ -54,7 +54,7 @@ ROWS = [(k, c) for k, c in ROWS if k in G and G[k]]
 PANELS = [("ate", "camera error ATE-cc (cm, log)", [2, 5, 10, 20, 50]),
           ("acc", "point error Acc (cm, log)", [1, 2, 5, 10, 20, 50]),
           ("adrift", "|drift| (cm, log)", [0.1, 1, 10, 100])]
-fig, axes = plt.subplots(1, 3, figsize=(6.9, 3.9), sharey=True)
+fig, axes = plt.subplots(1, 3, figsize=(6.9, 3.3), sharey=True)
 rng = np.random.default_rng(0)
 data = []
 for ax, (m, xl, ticks) in zip(axes, PANELS):
@@ -104,7 +104,7 @@ def kf15_dir():
 RUNS = [("B2 chunk", "VGGT* chunk", BLUE), ("B2 KM", "VGGT* +K+M", BLUE), ("B2 KMp", "VGGT* +K+M protected", BLUE),
         ("pi3 6 KQ", "π³ +K+Q, 6 GiB", GREEN), ("pi3 10 KMQp", "π³ +K+M+Q prot., 10 GiB", GREEN)]
 # (keyframes 15 was planned here, but its N=500 runs did not save trajectory.npz)
-fig, axes = plt.subplots(1, 5, figsize=(6.9, 1.85))
+fig, axes = plt.subplots(1, 5, figsize=(6.9, 1.6))
 data = []
 for ax, (k, name, c) in zip(axes, RUNS):
     if k == "kf15":
@@ -126,8 +126,8 @@ for ax, (k, name, c) in zip(axes, RUNS):
     ax.plot(*Y[0, :2], "^", color="black", ms=3.5, zorder=4)
     ax.plot(*A[-1, :2], "o", color=c, ms=3, mec="white", mew=0.5, zorder=4)
     dr = rec["drift"]
-    ax.set_title(f"{name}\nATE {rec['ate']:.1f} cm" + (f", |drift| {abs(dr):.1f} cm" if dr is not None else ""),
-                 fontsize=7, loc="left", pad=2)
+    ax.set_title(f"{name}\nATE {rec['ate']:.1f}" + (f", |drift| {abs(dr):.1f} cm" if dr is not None else " cm"),
+                 fontsize=6, loc="left", pad=1)
     ax.set_aspect("equal", adjustable="datalim")
     ax.set_xticks([])
     ax.set_yticks([])

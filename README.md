@@ -12,17 +12,21 @@ seconds per frame.
 2. [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md): the evaluation protocol (v0.4) that every reported number follows.
 3. The section [Reproduce the paper](#reproduce-the-paper) below.
 
-## Main results (ScanNet, 500 frames, 10 grid scenes; full tables in the paper)
+## Main results (ScanNet-50, all 50 scenes, 500 frames; full tables in the paper)
 
-| Model | Peak GiB | ATE-cc (cm) | F@5cm | s/frame (RTX 6000) |
-|---|---|---|---|---|
-| Unchunked VGGT / VGGT\* / FastVGGT / π³ | out of memory at 500 frames on 24 GB | – | – | – |
-| InfiniteVGGT (streaming, default 1.2M KV budget) | 15.2 | 50.96 | 0.21 | 0.54 |
-| VGGT\* + chunking (B2) | 6.9 | 9.97 | 0.54 | 0.42 |
-| π³ + chunking + K + Q, 6 GiB budget (B1) | 5.2 | 4.15 | 0.81 | 0.32 |
-| π³ + chunking + K + Q, 10 GiB budget (B1) | 9.3 | 3.78 | 0.84 | 0.60 |
-| π³ + chunking + K + M + Q, 10 GiB budget (B1, fastest) | 9.8 | 4.09 | 0.80 | 0.19 |
-| π³ on 110 keyframes + pose interpolation (simple baseline) | 9.8 | 4.18 | 0.85 | ≈0.02 |
+Paper: *Which Efficiency Tricks Stack? Long-Sequence Feed-Forward 3D Reconstruction on a 24 GB GPU* (CAP 6411 final
+report, Nov 30 2026). Speed = median of 3 timing runs on a Quadro RTX 6000, scene0000_00.
+
+| Model | Peak GiB | ATE-cc (cm) | s/frame |
+|---|---|---|---|
+| Unchunked VGGT / VGGT\* / FastVGGT / π³ | out of memory at 500 frames on 24 GB (max 221 / 392 / 306 / 316) | – | – |
+| CUT3R / TTT3R / InfiniteVGGT (streaming) | 6.0 / 6.0 / 15.3 | 62.3 / 25.1 / 35.9 | 0.20 / 0.22 / 0.54 |
+| VGGT\* + chunking | 6.88 | 9.48 | 0.42 |
+| π³ + chunking + K + Q, 6 GiB budget | 5.18 | 4.84 | 0.32 |
+| π³ + chunking + K + Q, 10 GiB budget | 9.34 | 4.52 | 0.60 |
+| π³ + chunking + K + M + Q, 10 GiB, anchor-protected merging | 9.84 | 4.75 | 0.26 |
+| π³ + chunking + K, 16 GiB budget | 15.30 | 4.43 | 0.73 |
+| π³ on 110 keyframes + pose interpolation (simple baseline) | 9.8 | 4.7 | 0.07 |
 
 Peak memory of the chunked methods stays flat from 300 to 2,000 frames.
 
@@ -105,7 +109,10 @@ For full cohorts use `SCENES="$FINAL_SCENES_<N>"` with the matching `NS=<N>` (on
 | B1 grid, 16 GiB: none / K (M, K+M: + `CAP_MERGE=0`) | `pi3_chunk` | `CH_SIZE=240 CH_OVERLAP=59 CH_KF=0` / `CH_SIZE=240 CH_OVERLAP=35 CH_KF=24` | `v100_cap24/jake_v04_grid_b1_b16_{none,K,M,KM}` |
 | B1 grid, 16 GiB: Q / K+Q (M+Q, K+M+Q: + `CAP_MERGE=0`) | `pi3_chunk` | `CH_SIZE=300 CH_OVERLAP=75 CH_KF=0` / `CH_SIZE=300 CH_OVERLAP=45 CH_KF=30`, + `CAP_WEIGHTS=int8` | `v100_cap24/jake_v04_grid_b1_b16_{Q,KQ,MQ,KMQ}` |
 | B1 K+Q full cohorts, N = 300–2000 | `pi3_chunk` | the K+Q settings of each budget | `v100_cap24/jake_v04_b1_b{6,10,16}_KQ_N{300,500,1000,2000}` |
-| π³ 10 GiB on all 50 scenes, N=500 | `pi3_chunk` | the 10 GiB none / K / K+Q / K+M+Q settings | `rtx6000/jake_v04_g50_b1_b10_{none,K,KQ,KMQ}` |
+| **Final 50-scene grid** (Tab. 3), π³ 6/10/16 GiB, every variant | `pi3_chunk` | the grid settings above per budget/variant | `rtx6000/jake_v04_g50_b1_b{6,10,16}_<variant>[_p1..p5]` |
+| Final 50-scene grid, VGGT\* (B2) | `vggt_chunk` / `fastvggt_chunk` (M) | `CH_SIZE=100 CH_OVERLAP=10 CH_KF=0` (K: `CH_OVERLAP=5 CH_KF=5`), M: `--merging 0 --merge_ratio 0.9` | `rtx6000/zhy_v03_*` (10 grid scenes) + `rtx6000/jake_v04_g50_b2_<variant>_N500_p*` (other 40) |
+| **Anchor-protected merging** (ours) | `fastvggt_chunk` / `pi3_chunk` | the K+M or K+M+Q settings + `CAP_MERGE_PROTECT_MEM=1` | `rtx6000/jake_v04_r5_*`, `rtx6000/jake_v04_g50_b2_KM{,Q}p_*`, `rtx6000/jake_v04_g50_r5_pi3_b10_KMQp_*` |
+| VGGT\* chunk, N=300 on 50 scenes | `vggt_chunk` | `CH_SIZE=100 CH_OVERLAP=10 CH_KF=0` | `rtx6000/jake_v04_r6_b2_chunk_N300_p*` |
 | Simple baseline (π³ keyframe interpolation) | `pi3_kfinterp` | `PI3_KFN=15` / `110` / `260` (6 / 10 / 16 GiB) | `v100_cap24/jake_v04_ctrl_kfinterp{15,110,260}_N*` |
 | Unchunked models, N=300 | `pi3`, `vggt_star`, `fastvggt` | – | `v100_cap24/jake_v04_ctrl_{pi3,vggt_star,fastvggt}_N300` |
 | Streaming: TTT3R / CUT3R | `ttt3r_offload`, `cut3r_offload` | – | `rtx6000/jake_v04_ctrl_{ttt3r,cut3r}_offload_N*` |
@@ -114,8 +121,9 @@ For full cohorts use `SCENES="$FINAL_SCENES_<N>"` with the matching `NS=<N>` (on
 | Cross-site check (B2 config on V100) | `vggt_chunk` | `CH_SIZE=100 CH_OVERLAP=10 CH_KF=0` | `v100_cap24/xcheck_b2_chunk_N500` |
 
 B2 (VGGT\* chunked, `MODEL=vggt_chunk`) runs were produced by Zengyan Wang with the same harness and protocol. Their
-JSON is kept in her clone on the CRCV cluster (`/home/zhyw86/WorkSpace/cap6411/protocol_clone/results/rtx6000/zhy_v03_*`),
-which `analysis/combined.py` reads.
+JSON and trajectories are in `results/rtx6000/zhy_v03_*` (copied from her cluster clone, which the analysis scripts read
+by default). The job scripts that submitted the final 50-scene grid are in `scripts/paper/` (`submit_fullgrid.sh`,
+`submit_g50_b2.sh`).
 
 ### 4. Validate, tabulate, drift
 Run on a compute node, not a login node:
@@ -134,6 +142,10 @@ your clone). They need only a small Python with numpy and matplotlib (check each
 - `stats.py`: paired per-scene effects on the 10 grid scenes (mean, 95% CI, sign test) and drift.
 - `agg2.py`: 50-scene paired statistics and |drift|.
 - `make_figs.py`: B1 figures (grid, budget tuning, Q, M speed/accuracy, cohorts, controls, drift).
+- **Final paper:** `paper_numbers.py <out>` regenerates every number in the paper from the result JSON (audit against
+  the brief, all tables, paired statistics, 50-scene grid, per-scene dump); `paper_figs.py <out> <figs>` draws
+  F_len / F_speed / F_drift and `paper_figs2.py <out> <figs>` draws F_scenes and F_traj (PDF + PNG + CSV each).
+  `scripts/paper/run_final_figs.sbatch` runs all three as one CPU job (about 15 min).
 
 ## Third-party code and data
 Third-party code (VGGT, FastVGGT, π³, CUT3R, TTT3R, Spann3R, StreamVGGT, InfiniteVGGT, …) is used under each project's
