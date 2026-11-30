@@ -51,10 +51,9 @@ def lab(v):
 ROWS = [("B2 " + v, BLUE) for v in ("chunk", "Q", "K", "KQ", "M", "MQ", "KM", "KMQ", "KMp", "KMQp")]
 ROWS += [("pi3 10 " + v, GREEN) for v in ("none", "Q", "K", "KQ", "M", "MQ", "KM", "KMQ", "KMQp")]
 ROWS = [(k, c) for k, c in ROWS if k in G and G[k]]
-PANELS = [("ate", "camera error ATE-cc (cm, log)", [2, 5, 10, 20, 50]),
-          ("acc", "point error Acc (cm, log)", [1, 2, 5, 10, 20, 50]),
-          ("adrift", "|drift| (cm, log)", [0.1, 1, 10, 100])]
-fig, axes = plt.subplots(1, 3, figsize=(6.9, 3.3), sharey=True)
+PANELS = [("ate", "camera error ATE\n(cm, log)", [2, 5, 10, 20]),
+          ("adrift", "|drift|\n(cm, log)", [0.1, 1, 10])]
+fig, axes = plt.subplots(1, 2, figsize=(3.35, 3.0), sharey=True)
 rng = np.random.default_rng(0)
 data = []
 for ax, (m, xl, ticks) in zip(axes, PANELS):
@@ -66,11 +65,11 @@ for ax, (m, xl, ticks) in zip(axes, PANELS):
             v = np.array([r[m] for r in recs.values()], float)
         q = "Q" in k.split()[-1]
         mean = float(v.mean())
-        ax.scatter(np.clip(v, 0.1, None), i + rng.uniform(-0.18, 0.18, len(v)), s=4, color="white" if q else c,
-                   edgecolor=c, lw=0.5, alpha=0.7, zorder=2)
-        ax.scatter(mean, i, s=30, marker="D", color="white" if q else c, edgecolor="black" if not q else c, lw=0.9,
+        ax.scatter(np.clip(v, 0.1, None), i + rng.uniform(-0.18, 0.18, len(v)), s=2.5, color="white" if q else c,
+                   edgecolor=c, lw=0.4, alpha=0.7, zorder=2)
+        ax.scatter(mean, i, s=16, marker="D", color="white" if q else c, edgecolor="black" if not q else c, lw=0.8,
                    zorder=3)
-        ax.text(1.0, i, f"{mean:.2f}", transform=ax.get_yaxis_transform(), va="center", fontsize=6.5, color=c)
+        ax.text(1.02, i, f"{mean:.1f}", transform=ax.get_yaxis_transform(), va="center", fontsize=5.5, color=c)
         data.append([k, m, len(v), f"{mean:.4f}", f"{float(np.median(v)):.4f}"])
     nb = sum(1 for k, _ in ROWS if k.startswith("B2"))
     ax.axhline(nb - 0.5, color=MUTED, lw=0.5)
@@ -78,15 +77,16 @@ for ax, (m, xl, ticks) in zip(axes, PANELS):
     ax.xaxis.set_major_locator(FixedLocator(ticks))
     ax.xaxis.set_minor_locator(NullLocator())
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-    ax.set_xlabel(xl)
+    ax.set_xlabel(xl, fontsize=7)
+    ax.tick_params(axis="x", labelsize=6)
     ax.grid(axis="x", color="#e5e5e5", lw=0.5)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
-ylabels = [("VGGT* " if k.startswith("B2") else "π³ 10 GiB ") + lab(k.split()[-1]) +
+ylabels = [("VGGT* " if k.startswith("B2") else "π³ ") + lab(k.split()[-1]) +
            (" (prot.)" if k.endswith("p") else "") for k, _ in ROWS]
-axes[0].set_yticks(range(len(ROWS)), ylabels)
+axes[0].set_yticks(range(len(ROWS)), ylabels, fontsize=6)
 axes[0].set_ylim(len(ROWS) - 0.5, -0.6)
-fig.tight_layout(w_pad=2.2)
+fig.tight_layout(w_pad=1.6)
 save(fig, "F_scenes", ["config", "metric", "n", "mean", "median"], data)
 
 # ---------------- F_traj: scene0071_00 top view, 5 runs at N=500, GT grey
