@@ -219,6 +219,8 @@ for n in (300, 500, 1000, 2000):
         for k, d in (("pi3 full", "pi3"), ("VGGT* full", "vggt_star"), ("FastVGGT full", "fastvggt")):
             c[k] = load(J("v100_cap24", f"jake_v04_ctrl_{d}_N300"), n)
         c["VGGT* chunk 300 (R6)"] = load(J("rtx6000", "jake_v04_r6_b2_chunk_N300*"), n, "vggt_chunk")
+        if not c["B2 chunk"]:  # no v0.3 chunk run at N=300: use the R6 runs (same config) for the cohort and F_len
+            c["B2 chunk"] = c["VGGT* chunk 300 (R6)"]
     coh[n] = c
 g50 = {v: load(J("rtx6000", f"jake_v04_g50_b1_b10_{v}"), 500) for v in ("none", "K", "KQ", "KMQ")}
 
