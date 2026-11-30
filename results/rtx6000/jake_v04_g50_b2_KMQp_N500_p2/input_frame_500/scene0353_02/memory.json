@@ -1,0 +1,66 @@
+{
+  "scene": "scene0353_02",
+  "model": "fastvggt_chunk",
+  "gpu": "Quadro RTX 6000",
+  "dtype": "torch.float16",
+  "num_frames": 500,
+  "model_weights_gb": 1.344,
+  "inputs_on": "cpu",
+  "status": "ok",
+  "peak_allocated_gb": 7.921,
+  "peak_reserved_gb": 8.416,
+  "inference_time_ms": 88825.2,
+  "inference_time_ms_all": [
+    88825.2
+  ],
+  "fps": 5.629,
+  "chunks": [
+    {
+      "start": 0,
+      "n_mem": 0,
+      "n_new": 100,
+      "scale": 1.0,
+      "median_resid": 0.0
+    },
+    {
+      "start": 100,
+      "n_mem": 10,
+      "n_new": 90,
+      "scale": 1.2286,
+      "median_resid": 0.01365
+    },
+    {
+      "start": 190,
+      "n_mem": 10,
+      "n_new": 90,
+      "scale": 1.0136,
+      "median_resid": 0.03203
+    },
+    {
+      "start": 280,
+      "n_mem": 10,
+      "n_new": 90,
+      "scale": 1.1955,
+      "median_resid": 0.01341
+    },
+    {
+      "start": 370,
+      "n_mem": 10,
+      "n_new": 90,
+      "scale": 1.5279,
+      "median_resid": 0.01084
+    },
+    {
+      "start": 460,
+      "n_mem": 10,
+      "n_new": 40,
+      "scale": 0.9952,
+      "median_resid": 0.03049
+    }
+  ],
+  "chunk_cfg": {
+    "chunk": 100,
+    "overlap": 5,
+    "kf": 5
+  }
+}

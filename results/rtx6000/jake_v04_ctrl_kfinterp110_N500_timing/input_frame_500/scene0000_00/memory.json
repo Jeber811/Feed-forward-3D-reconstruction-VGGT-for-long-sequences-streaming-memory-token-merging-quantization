@@ -1,0 +1,19 @@
+{
+  "scene": "scene0000_00",
+  "model": "pi3_kfinterp",
+  "gpu": "Quadro RTX 6000",
+  "dtype": "torch.float16",
+  "num_frames": 500,
+  "model_weights_gb": 3.572,
+  "inputs_on": "cpu",
+  "status": "ok",
+  "peak_allocated_gb": 9.784,
+  "peak_reserved_gb": 11.268,
+  "inference_time_ms": 36157.7,
+  "inference_time_ms_all": [
+    35327.4,
+    36239.8,
+    36157.7
+  ],
+  "fps": 13.828
+}

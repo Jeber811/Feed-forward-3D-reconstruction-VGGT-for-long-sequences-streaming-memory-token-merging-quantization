@@ -1,0 +1,6 @@
+{"protocol": "0.4", "git_commit": "c527700", "user": "ja396977",
+ "job": "415798", "host": "c3-6", "gpu": "Quadro RTX 6000, 24576 MiB", "conda_env": "/home/ja396977/.conda/envs/cap6411_env", "tier": "rtx6000",
+ "model": "fastvggt_chunk", "name": "jake_v04_g50_b2_KMQp_N500_p1", "lengths": "500", "scenes": "scene0121_01 scene0136_01 scene0164_01 scene0177_01 scene0194_00 scene0207_01 scene0221_01 scene0238_00 scene0254_01 scene0267_00 ", "extra_env": "CH_SIZE=100 CH_OVERLAP=5 CH_KF=5 CAP_MERGE_PROTECT_MEM=1 CAP_WEIGHTS=int8",
+ "harness_args": "--merging 0 --merge_ratio 0.9", "CAP_DTYPE": "float16", "CAP_CPU_INPUTS": "1",
+ "CH_MEMORDER": "recent_first", "CH_ALIGN": "svd", "site": "crcv", "CAP_MEM_CAP_GB": "",
+ "date": "2026-11-28T15:12:03-05:00"}
