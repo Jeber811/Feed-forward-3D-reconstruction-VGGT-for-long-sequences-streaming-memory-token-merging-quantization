@@ -1,0 +1,5 @@
+{"protocol": "0.3", "git_commit": "30fb8c8", "user": "zhyw86",
+ "job": "398424", "host": "c3-6", "gpu": "Quadro RTX 6000, 24576 MiB", "conda_env": "/home/ja396977/.conda/envs/cap6411_env", "tier": "rtx6000",
+ "model": "cut3r", "name": "zhy_v03_cut3r_N500_b2", "lengths": "500", "scenes": "scene0121_01 scene0136_01 scene0164_01 scene0177_01 scene0194_00 scene0207_01 scene0221_01 scene0238_00 scene0254_01 scene0267_00", "extra_env": "",
+ "harness_args": "", "CAP_DTYPE": "float16", "CAP_CPU_INPUTS": "0",
+ "CH_MEMORDER": "recent_first", "CH_ALIGN": "svd", "date": "2026-10-30T01:34:57-04:00"}

@@ -1,0 +1,5 @@
+{"protocol": "0.3", "git_commit": "30fb8c8", "user": "zhyw86",
+ "job": "398372", "host": "c3-6", "gpu": "Quadro RTX 6000, 24576 MiB", "conda_env": "/home/ja396977/.conda/envs/cap6411_env", "tier": "rtx6000",
+ "model": "fastvggt_chunk", "name": "zhy_v03_chunkM_N500_b5", "lengths": "500", "scenes": "scene0571_00 scene0582_02 scene0593_00 scene0606_01 scene0619_00 scene0631_01 scene0648_00 scene0663_01 scene0675_00 scene0691_00", "extra_env": "CH_SIZE=100 CH_OVERLAP=10 CH_KF=0",
+ "harness_args": "--merging 0 --merge_ratio 0.9", "CAP_DTYPE": "float16", "CAP_CPU_INPUTS": "1",
+ "CH_MEMORDER": "recent_first", "CH_ALIGN": "svd", "date": "2026-10-29T21:46:10-04:00"}

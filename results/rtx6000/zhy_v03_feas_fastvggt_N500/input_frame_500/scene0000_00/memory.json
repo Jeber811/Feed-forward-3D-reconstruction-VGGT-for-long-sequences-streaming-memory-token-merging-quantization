@@ -1,0 +1,11 @@
+{
+  "scene": "scene0000_00",
+  "model": "fastvggt",
+  "gpu": "Quadro RTX 6000",
+  "dtype": "torch.float16",
+  "num_frames": 500,
+  "model_weights_gb": 2.16,
+  "status": "oom",
+  "error": "CUDA out of memory. Tried to allocate 1.34 GiB. GPU ",
+  "peak_allocated_gb": 22.168
+}
