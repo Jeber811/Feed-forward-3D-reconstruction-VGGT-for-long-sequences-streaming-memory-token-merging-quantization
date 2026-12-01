@@ -138,3 +138,55 @@ for ax, (k, name, c) in zip(axes, RUNS):
     print(f"  {name}: ATE {rec['ate']:.2f} drift {dr} end error {end_err:.1f} cm")
 fig.tight_layout(w_pad=0.4)
 save(fig, "F_traj", ["config", "run_dir", "ate_cm", "drift_cm", "end_error_cm"], data)
+
+# ---------------- F_strip: the same scene (scene0071_00) as the real room, above F_traj in Fig. 5.
+# Four of the 500 evaluated frames (evenly spaced) and the ground-truth camera path of those 500 frames from above,
+# drawn in the same x-y top view as F_traj, coloured by time, with the four frames numbered on the path.
+from matplotlib.collections import LineCollection  # noqa: E402
+from drift_analysis import DATA  # noqa: E402
+
+z = np.load(Path(G["B2 chunk"][SC]["dir"], "input_frame_500", SC, "trajectory.npz"))
+fids = np.asarray(z["frame_ids"]).astype(int)
+Y = gt_centres(SC, fids)
+pick = [0, len(fids) // 3, 2 * len(fids) // 3, len(fids) - 1]
+INK = "#1f2328"
+fig = plt.figure(figsize=(6.9, 1.32))
+gsp = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1, 0.95], wspace=0.05)
+data = []
+for j, i in enumerate(pick):
+    ax = fig.add_subplot(gsp[0, j])
+    img = plt.imread(str(DATA / SC / "color" / f"{fids[i]}.jpg"))[::3, ::3]  # 1296x968 -> 432x323 (~320 dpi here)
+    ax.imshow(img)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.text(0.04, 0.95, str(j + 1), transform=ax.transAxes, va="top", ha="left", fontsize=6.5, fontweight="bold",
+            color="white", bbox=dict(boxstyle="circle,pad=0.25", fc=INK, ec="none"))
+    ax.set_title(f"frame {i + 1} of {len(fids)}", fontsize=6, loc="left", pad=1, color=MUTED)
+    data.append([f"thumb{j + 1}", int(fids[i]), i + 1, f"{Y[i, 0]:.3f}", f"{Y[i, 1]:.3f}"])
+ax = fig.add_subplot(gsp[0, 4])
+seg = np.stack([Y[:-1, :2], Y[1:, :2]], 1)
+lc = LineCollection(seg, cmap="viridis", lw=1.3)
+lc.set_array(np.arange(len(Y) - 1, dtype=float))
+ax.add_collection(lc)
+for j, i in enumerate(pick):
+    ax.scatter(*Y[i, :2], s=34, color=INK, edgecolor="white", lw=0.6, zorder=3)
+    ax.text(*Y[i, :2], str(j + 1), ha="center", va="center", fontsize=5, fontweight="bold", color="white", zorder=4)
+(xa, ya), (xb, yb) = Y[:, :2].min(0), Y[:, :2].max(0)
+w, hgt = xb - xa, yb - ya
+by = ya - 0.16 * hgt  # 1 m scale bar below the path, so it never touches the path or the numbers
+ax.plot([xa, xa + 1.0], [by, by], color=INK, lw=1.0, solid_capstyle="butt")
+ax.text(xa + 1.08, by, "1 m", ha="left", va="center", fontsize=5.5, color=INK)
+ax.set_xlim(xa - 0.06 * w, xb + 0.06 * w)
+ax.set_ylim(by - 0.06 * hgt, yb + 0.06 * hgt)
+ax.set_aspect("equal", adjustable="datalim")
+ax.set_xticks([])
+ax.set_yticks([])
+for s in ax.spines.values():
+    s.set_visible(False)
+walked = float(np.linalg.norm(np.diff(Y, axis=0), axis=1).sum())
+ax.set_title(f"ground-truth path ({walked:.1f} m)", fontsize=6, loc="left", pad=1, color=MUTED)
+data.append(["path", f"{len(fids)} frames", f"{walked:.2f} m", "", ""])
+save(fig, "F_strip", ["item", "scannet_frame_id", "index_in_500", "x_m", "y_m"], data)
+print("strip frames (ScanNet ids):", [int(fids[i]) for i in pick], "walked", round(walked, 2), "m")
